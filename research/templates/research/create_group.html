@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Research Group{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 mt-5">
+        <div class="card bg-dark text-white shadow" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-5">
+                <h2 class="mb-4 text-success"><i class="bi bi-people-fill"></i> Create a Research Group</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">Group Name</label>
+                        <input type="text" name="name" class="form-control bg-dark text-white border-secondary"
+                            placeholder="Enter group name" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 rounded-pill py-2">Create Group</button>
+                    <a href="{% url 'dashboard' %}"
+                        class="btn btn-outline-light w-100 rounded-pill py-2 mt-3">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

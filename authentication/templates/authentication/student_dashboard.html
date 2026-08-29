@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - ThesisHub{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'authentication/css/dashboard.css' %}">
+
+<div class="dashboard-grid">
+    <div>
+        <div class="dashboard-card mb-4"
+            style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(30, 30, 30, 0.6) 100%);">
+            <h2 class="card-title"><i class="bi bi-speedometer2"></i> Welcome back,
+                {{profile.full_name|default:user.username }}!</h2>
+            <p style="color: rgba(255,255,255,0.6);">This is your central hub for managing your research journey.</p>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <a href="{% url 'edit_profile' %}" class="action-btn btn-request"
+                    style="background: #333; border: 1px solid #444;">
+                    <i class="bi bi-pencil-square me-2"></i>Edit My Profile
+                </a>
+                <a href="{% url 'chat_list' %}" class="action-btn"
+                    style="background: rgba(99, 102, 241, 0.2); color: #a5a6ff; border: 1px solid rgba(99, 102, 241, 0.3);">
+                    <i class="bi bi-chat-dots me-2"></i>My Messages
+                </a>
+                <a href="{% url 'create_group' %}" class="action-btn" style="background: #10b981; color: #fff;">
+                    <i class="bi bi-people-fill me-2"></i>Create Research Group
+                </a>
+            </div>
+        </div>
+
+        <!-- Research Groups -->
+        <div class="dashboard-card mb-4">
+            <h3 class="card-title text-success"><i class="bi bi-diagram-3"></i> My Research Groups</h3>
+            <div class="user-list">
+                {% for group in user.research_groups.all %}
+                <div class="user-item">
+                    <div style="display: flex; flex-direction: column;">
+                        <a href="{% url 'group_detail' group.id %}" class="user-name mb-1"
+                            style="font-size: 1.1rem; color: #10b981;">
+                            <i class="bi bi-diagram-3 me-1"></i> {{ group.name }}
+                            {% if group.status == 'completed' %}
+                            <span class="badge bg-success rounded-pill ms-2"
+                                style="font-size: 0.65rem; padding: 0.25rem 0.6rem;"><i
+                                    class="bi bi-check-circle-fill me-1" style="font-size:0.6rem;"></i>Completed</span>
+                            {% endif %}
+                        </a>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 2px;">
+                            <strong>Supervisor:</strong>
+                            {% if group.supervisor %}
+                            <span class="text-info">{{ group.supervisor.username }}</span>
+                            {% else %}
+                            <span class="text-warning">Pending</span>
+                            {% endif %}
+                        </div>
+                        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 6px;">
+                            <strong>Members:</strong>
+                            {% for m in group.members.all %}
+                            {{ m.username }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div>
+                            {% if group.plan %}
+                            <a href="{% url 'plan_detail' group.id %}"
+                                class="badge bg-primary text-decoration-none px-2 py-1"><i
+                                    class="bi bi-card-checklist me-1"></i>View Plan & Milestones</a>
+                            {% else %}
+                            <span class="badge bg-secondary px-2 py-1"><i class="bi bi-clock me-1"></i>Plan Not
+                                Set</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: rgba(255,255,255,0.4);">You aren't in any research group.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Group Invites -->
+        <div class="dashboard-card mb-4" style="border: 1px solid rgba(245, 158, 11, 0.3);">
+            <h3 class="card-title text-warning"><i class="bi bi-envelope-open"></i> Group Invites</h3>
+            <div class="user-list">
+                {% for invite in user.received_group_invites.all %}
+                {% if invite.status == 'pending' %}
+                <div class="user-item"
+                    style="flex-direction: column; align-items: flex-start; background: rgba(245, 158, 11, 0.1);">
+                    <div style="font-weight: bold; margin-bottom: 0.5rem; color: #fff;">
+                        {{ invite.sender.username }} invited you to <span style="color: #f59e0b;">{{
+                            invite.group.name}}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem;">
+                        Expires at: {{ invite.expires_at }}
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; width: 100%;">
+                        <a href="{% url 'handle_group_invite' invite.id 'accept' %}" class="action-btn"
+                            style="flex: 1; text-align: center; background: #10b981; color: #fff;">Accept</a>
+                        <a href="{% url 'handle_group_invite' invite.id 'reject' %}" class="action-btn"
+                            style="flex: 1; text-align: center; background: rgba(255,255,255,0.1); color: #fff;">Reject</a>
+                    </div>
+                </div>
+                {% endif %}
+                {% empty %}
+                <p style="color: rgba(255,255,255,0.4);">No pending group invites.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title"><i class="bi bi-people"></i> Available Supervisors</h3>
+            <p style="color: rgba(255,255,255,0.5); margin-bottom: 2rem;">Explore potential supervisors and their areas
+                of expertise.</p>
+
+            <div class="user-list">
+                {% for supervisor in supervisors %}
+                <div class="user-item">
+                    <div class="user-info-side">
+                        {% if supervisor.avatar %}
+                        <img src="{{ supervisor.avatar.url }}" class="user-avatar-sm" alt="">
+                        {% else %}
+                        <div class="user-avatar-sm"
+                            style="background: #222; display: flex; align-items: center; justify-content: center;"><i
+                                class="bi bi-person text-white-50"></i></div>
+                        {% endif %}
+                        <div>
+                            <a href="{% url 'view_profile' supervisor.user.username %}" class="user-name">
+                                {{ supervisor.full_name|default:supervisor.user.username }}
+                            </a>
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">
+                                {{supervisor.designation|default:"Not Defoned" }}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{% url 'view_profile' supervisor.user.username %}" class="action-btn"
+                            style="background: rgba(255,255,255,0.1); color: #fff; margin-right: 0.5rem;">
+                            View Profile
+                        </a>
+                        <a href="{% url 'view_profile' supervisor.user.username %}?request=1"
+                            class="action-btn btn-request">
+                            Request
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No supervisors found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="dashboard-card mb-4">
+            <h3 class="card-title"><i class="bi bi-patch-check"></i> My Supervisor</h3>
+            {% if my_supervisor %}
+            <div class="user-item" style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3);">
+                <div class="user-info-side">
+                    <i class="bi bi-person-check fs-2 text-primary"></i>
+                    <div>
+                        <a href="{% url 'view_profile' my_supervisor.supervisor.username %}"
+                            class="user-name">{{my_supervisor.supervisor.username }}
+                        </a>
+                        <div class="status-badge status-accepted" style="margin-top: 0.3rem;">Assigned</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: rgba(255,255,255,0.4);">You haven't been assigned to a supervisor yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title"><i class="bi bi-hourglass-split"></i> Pending Requests</h3>
+            {% for req in my_requests %}
+            {% if req.status == 'pending' or req.status == 'rejected' %}
+            <div class="user-item" style="flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+                <div style="font-weight: 500;">{{ req.supervisor.username }}</div>
+                <div
+                    class="status-badge {% if req.status == 'pending' %}status-pending{% else %}status-rejected{% endif %}">
+                    {{ req.get_status_display }}
+                </div>
+            </div>
+            {% endif %}
+            {% empty %}
+            <p style="color: rgba(255,255,255,0.4);">No pending requests.</p>
+            {% endfor %}
+        </div>
+
+        <div class="dashboard-card mt-4">
+            <h3 class="card-title"><i class="bi bi-chat-dots"></i> Recent Notifications</h3>
+            <div class="user-list">
+                {% for notif in global_unread_notifications|slice:":5" %}
+                <div class="user-item {% if not notif.is_read %}unread{% endif %}"
+                    style="padding: 0.8rem; font-size: 0.9rem;">
+                    <div>{{ notif.message }}</div>
+                </div>
+                {% empty %}
+                <p style="color: rgba(255,255,255,0.4);">No new notifications.</p>
+                {% endfor %}
+            </div>
+            {% if global_unread_count > 0 %}
+            <a href="{% url 'mark_all_notifications_read' %}"
+                style="font-size: 0.8rem; color: #6366f1; text-decoration: none;">Mark all as read</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

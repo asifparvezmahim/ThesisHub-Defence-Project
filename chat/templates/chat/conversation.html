@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chat with {{ other_user.username }} - ThesisHub{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'chat/css/chat.css' %}">
+
+<div class="chat-container">
+    <!-- Sidebar -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="chat-sidebar-header">
+            <i class="bi bi-chat-dots-fill me-2"></i> Messages
+        </div>
+        <div class="chat-user-list" id="sidebarList">
+            {% if other_user %}
+            <a href="{% url 'conversation' other_user.username %}" class="chat-user-item active">
+                <div class="user-avatar-sm"
+                    style="background: #222; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    {% if other_user.profile.avatar %}
+                    <img src="{{ other_user.profile.avatar.url }}" alt="{{ other_user.username }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <i class="bi bi-person text-white-50"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-weight: 600;">{{ other_user.username }}</div>
+                    <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">Current Chat</div>
+                </div>
+            </a>
+            {% endif %}
+            <a href="{% url 'chat_list' %}"
+                style="display: block; padding: 1rem; text-align: center; font-size: 0.8rem; color: #6366f1; text-decoration: none;">View
+                all conversations</a>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-main">
+        <div class="chat-header">
+            <div class="user-avatar-sm"
+                style="background: #222; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                {% if other_user.profile.avatar %}
+                <img src="{{ other_user.profile.avatar.url }}" alt="{{ other_user.username }}"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                <i class="bi bi-person text-white-50"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h4 style="margin: 0; font-size: 1.1rem;">{{ other_user.username }}</h4>
+                <div style="font-size: 0.75rem; color: #10b981;">Online</div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            {% for msg in chat_messages %}
+            <div class="message-wrapper {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                <div class="message-bubble">
+                    {% if msg.message %}
+                    <p>{{ msg.message }}</p>
+                    {% endif %}
+
+                    {% if msg.attachment %}
+                    <div class="message-attachment">
+                        {% if msg.is_image %}
+                        <a href="{{ msg.attachment.url }}" target="_blank">
+                            <img src="{{ msg.attachment.url }}" class="message-img" alt="Sent Image">
+                        </a>
+                        {% elif msg.is_pdf %}
+                        <a href="{{ msg.attachment.url }}" class="attachment-file-box pdf-style" target="_blank">
+                            <i class="bi bi-file-earmark-pdf-fill fs-4 text-danger"></i>
+                            <div>
+                                <div style="font-weight: 600;">{{ msg.filename }}</div>
+                                <div style="font-size: 0.7rem; opacity: 0.7;">PDF Document • Click to view</div>
+                            </div>
+                        </a>
+                        {% elif msg.is_word %}
+                        <a href="{{ msg.attachment.url }}" class="attachment-file-box doc-style" target="_blank">
+                            <i class="bi bi-file-earmark-word-fill fs-4 text-primary"></i>
+                            <div>
+                                <div style="font-weight: 600;">{{ msg.filename }}</div>
+                                <div style="font-size: 0.7rem; opacity: 0.7;">Word Document • Click to open</div>
+                            </div>
+                        </a>
+                        {% elif msg.is_audio %}
+                        <div class="audio-msg-container">
+                            <audio controls class="chat-audio-player">
+                                <source src="{{ msg.attachment.url }}">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        {% else %}
+                        <a href="{{ msg.attachment.url }}" class="attachment-file-box" target="_blank">
+                            <i class="bi bi-file-earmark-arrow-down-fill fs-4"></i>
+                            <div>
+                                <div style="font-weight: 600;">{{ msg.filename }}</div>
+                                <div style="font-size: 0.7rem; opacity: 0.7;">File • Click to download</div>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="message-meta">
+                    {{ msg.timestamp|time:"H:i" }} {% if msg.sender == request.user and msg.is_read %}<i
+                        class="bi bi-check-all text-primary ms-1"></i>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 3rem; color: rgba(255,255,255,0.2);">
+                <i class="bi bi-lock mb-2 d-block"></i> No messages yet. Say hi!
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-area">
+            <form method="post" enctype="multipart/form-data" class="chat-form">
+                {% csrf_token %}
+                <label for="fileInput" class="file-input-label">
+                    <i class="bi bi-paperclip"></i>
+                    <input type="file" name="attachment" id="fileInput" style="display: none;"
+                        accept=".pdf,.doc,.docx,image/*" onchange="updateFileName()">
+                </label>
+                <button type="button" id="micBtn" class="mic-btn">
+                    <i class="bi bi-mic"></i>
+                </button>
+                <div id="recordingStatus" class="recording-status" style="display: none;">
+                    <span class="recording-dot"></span> <span id="recordingTime">0:00</span>
+                    <button type="button" id="cancelRecord" class="cancel-record-btn"><i
+                            class="bi bi-x-circle"></i></button>
+                </div>
+                <input type="text" name="message" class="chat-input" placeholder="Type a message..." id="messageInput"
+                    autocomplete="off">
+                <button type="submit" class="send-btn" id="sendBtn">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+            <div id="selectedFileName" style="font-size: 0.7rem; color: #6366f1; margin-top: 5px; display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Scroll to bottom of chat
+    const chatMsgs = document.getElementById('chatMessages');
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+
+    function updateFileName() {
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDiv = document.getElementById('selectedFileName');
+        if (fileInput.files.length > 0) {
+            fileNameDiv.textContent = "📎 " + fileInput.files[0].name;
+            fileNameDiv.style.display = 'block';
+        } else {
+            fileNameDiv.style.display = 'none';
+        }
+    }
+
+    // Auto focus message input
+    document.getElementById('messageInput').focus();
+
+    // Voice Recording Logic
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordingTimer;
+    let startTime;
+    const micBtn = document.getElementById('micBtn');
+    const cancelBtn = document.getElementById('cancelRecord');
+    const recordingStatus = document.getElementById('recordingStatus');
+    const recordingTimeDisp = document.getElementById('recordingTime');
+    const messageInput = document.getElementById('messageInput');
+    const chatForm = document.querySelector('.chat-form');
+
+    micBtn.addEventListener('click', async () => {
+        if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    if (audioChunks.length > 0) {
+                        const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                        const audioBlob = new Blob(audioChunks, { type: mimeType });
+                        if (audioBlob.size > 0 && !cancelBtn.dataset.cancelled) {
+                            sendVoiceMessage(audioBlob);
+                        }
+                    }
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                startRecordingUI();
+            } catch (err) {
+                console.error("Microphone access denied:", err);
+                alert("Please allow microphone access to record voice messages.");
+            }
+        } else {
+            stopRecording();
+        }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        cancelBtn.dataset.cancelled = "true";
+        stopRecording();
+    });
+
+    // Intercept form submission to handle sending voice when "Send" button is clicked while recording
+    chatForm.addEventListener('submit', (e) => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            e.preventDefault(); // Stop native submission
+            cancelBtn.dataset.cancelled = ""; // Ensure it's not cancelled
+            stopRecording(); // This will trigger onstop -> sendVoiceMessage
+        }
+    });
+
+    function startRecordingUI() {
+        micBtn.classList.add('recording');
+        micBtn.innerHTML = '<i class="bi bi-stop-circle-fill"></i>';
+        recordingStatus.style.display = 'flex';
+        messageInput.style.display = 'none';
+        cancelBtn.dataset.cancelled = "";
+        startTime = Date.now();
+        recordingTimer = setInterval(updateTimer, 1000);
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+        }
+        clearInterval(recordingTimer);
+        micBtn.classList.remove('recording');
+        micBtn.innerHTML = '<i class="bi bi-mic"></i>';
+        recordingStatus.style.display = 'none';
+        messageInput.style.display = 'block';
+    }
+
+    function updateTimer() {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = elapsed % 60;
+        recordingTimeDisp.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    async function sendVoiceMessage(blob) {
+        const formData = new FormData();
+        const timestamp = new Date().getTime();
+        const mimeType = mediaRecorder.mimeType || 'audio/webm';
+        const fileExt = mimeType.includes('mp4') || mimeType.includes('aac') ? 'm4a' : 'webm';
+
+        // Append the blob safely without new File() fallback issues
+        formData.append('attachment', blob, `voice_${timestamp}.${fileExt}`);
+
+        // Properly inject CSRF token from the form input element instead of using the template variable directly in JS
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        formData.append('csrfmiddlewaretoken', csrfToken);
+
+        // Include any text message typed before recording
+        if (messageInput.value && messageInput.value.trim() !== '') {
+            formData.append('message', messageInput.value.trim());
+        }
+
+        // Disable UI
+        micBtn.disabled = true;
+        document.getElementById('sendBtn').disabled = true;
+
+        try {
+            const response = await fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                console.error("Upload failed with status:", response.status);
+                alert("Failed to send voice message.");
+                micBtn.disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+        } catch (err) {
+            console.error("Upload failed:", err);
+            alert("Failed to send voice message.");
+            micBtn.disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row min-vh-100 align-items-center justify-content-center py-5">
+    <div class="col-lg-12 col-xl-11">
+        <div class="premium-card overflow-hidden fade-in-premium mb-5">
+            <div class="row g-0">
+                <!-- Image Section - Bootstrap for Hidden/Visible -->
+                <div class="col-md-6 d-none d-md-block h-auto">
+                    <div class="h-100 position-relative">
+                        <img src="https://images.unsplash.com/photo-1454165833767-127ffea9e778?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                            class="w-100 h-100 object-fit-cover opacity-50 auth-img" alt="Registration">
+
+                        <!-- VERTICALLY CENTERED TEXT SECTION - (Raw CSS Flex) -->
+                        <div
+                            class="position-absolute align-items-center justify-content-center d-flex flex-column text-center px-5 h-100 w-100 top-0 left-0 bg-black-gradient">
+                            <h2 class="auth-hero-text fs-1 text-white mb-3">Start Your <br>Research Journey</h2>
+                            <p class="auth-hero-subtitle fs-5 px-3 mb-0">Connect with the best academic minds today.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Section - Bootstrap for Padding/Columns -->
+                <div class="col-md-6 p-4 p-lg-5">
+                    <div class="text-center mb-5">
+                        <span
+                            class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 mb-3">Join
+                            as Role Member</span>
+                        <h2 class="fw-bold fs-2 text-white">Create Account</h2>
+                        <p class="text-white-50">Please fill in your details to start.</p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. scholarship_pro"
+                                required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@university.edu">
+                        </div>
+                        <div class="row gx-3">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Password</label>
+                                <input type="password" name="password" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Confirm</label>
+                                <input type="password" name="confirm_password" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label d-block text-center mb-4">Select User Type</label>
+                            <div class="row g-2 justify-content-center">
+                                <div class="col-4">
+                                    <input type="radio" class="btn-check" name="user_type" id="type_student"
+                                        value="student" checked>
+                                    <label class="btn btn-type-label d-block text-center w-100"
+                                        for="type_student">Student</label>
+                                </div>
+                                <div class="col-4">
+                                    <input type="radio" class="btn-check" name="user_type" id="type_supervisor"
+                                        value="supervisor">
+                                    <label class="btn btn-type-label d-block text-center w-100"
+                                        for="type_supervisor">Supervisor</label>
+                                </div>
+                                <div class="col-4">
+                                    <input type="radio" class="btn-check" name="user_type" id="type_admin"
+                                        value="admin">
+                                    <label class="btn btn-type-label d-block text-center w-100"
+                                        for="type_admin">Admin</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-5">
+                            <button type="submit" class="btn btn-primary-premium shadow-lg">Sign Up Now <i
+                                    class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-white-50 small mb-0">
+                                Already have an account? <a href="{% url 'login' %}"
+                                    class="text-primary text-decoration-none fw-bold ms-1">Sign In <i
+                                        class="bi bi-person-fill ms-1"></i></a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-black-gradient {
+        background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.85));
+    }
+</style>
+{% endblock %}

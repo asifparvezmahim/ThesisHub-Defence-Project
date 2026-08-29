@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ view_user.username }}'s Profile - ThesisHub{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'authentication/css/profile_view.css' %}">
+
+<div class="profile-container">
+    <div class="profile-header text-center flex-column">
+        <div class="d-flex flex-column align-items-center mb-4">
+            <div class="mb-4">
+                <span class="profile-type-badge shadow-lg border border-2 border-dark">
+                    {{ view_profile.user_type|title }}
+                </span>
+            </div>
+            <div class="profile-image-wrapper">
+                {% if view_profile.avatar %}
+                <img src="{{ view_profile.avatar.url }}" alt="{{ view_user.username }}"
+                    class="profile-avatar-large shadow mx-auto">
+                {% else %}
+                <div
+                    class="profile-avatar-large d-flex align-items-center justify-content-center bg-dark border border-secondary shadow mx-auto">
+                    <i class="bi bi-person text-secondary" style="font-size: 5rem;"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-main-info mt-3">
+            <h1 class="display-5 fw-bold text-white mb-2">{{ view_profile.full_name|default:view_user.username }}</h1>
+            {% if view_profile.designation %}
+            <p class="lead text-primary fw-medium mb-1">{{ view_profile.designation }}</p>
+            {% endif %}
+            <p class="text-white-50 mb-4">
+                <i class="bi bi-envelope-at me-2"></i>{{ view_user.email }}
+                {% if view_profile.institute %}
+                <span class="mx-2 text-secondary">•</span>
+                <i class="bi bi-building me-2"></i>{{ view_profile.institute }}
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mb-2">
+            {% if view_profile.github_link %}
+            <a href="{{ view_profile.github_link }}" target="_blank" class="social-btn" title="GitHub">
+                <i class="bi bi-github fs-5"></i>
+            </a>
+            {% endif %}
+            {% if view_profile.linkedin_link %}
+            <a href="{{ view_profile.linkedin_link }}" target="_blank" class="social-btn" title="LinkedIn">
+                <i class="bi bi-linkedin fs-5"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-content-grid mt-4">
+        <!-- Academic & Research Section -->
+        <div class="profile-section">
+            <h3 class="mb-4 text-primary fs-5 fw-bold border-bottom border-secondary pb-2">
+                <i class="bi bi-mortarboard me-2"></i> Academic Focus
+            </h3>
+
+            <div class="profile-info-list d-grid gap-3">
+                {% if view_profile.user_type == 'supervisor' %}
+                <div class="info-item">
+                    <label class="text-secondary small d-block">Course Area</label>
+                    <p class="mb-0 fw-medium">{{ view_profile.course_area|default:"Not specified" }}</p>
+                </div>
+                <div class="info-item">
+                    <label class="text-secondary small d-block">Research/Thesis Area</label>
+                    <p class="mb-0 fw-medium">{{ view_profile.thesis_area|default:"Not specified" }}</p>
+                </div>
+                {% endif %}
+
+                <div class="info-item">
+                    <label class="text-secondary small d-block">Institution</label>
+                    <p class="mb-0 fw-medium">{{ view_profile.institute|default:"Not specified" }}</p>
+                </div>
+
+                <div class="info-item">
+                    <label class="text-secondary small d-block">Member Since</label>
+                    <p class="mb-0 fw-medium text-white-50">{{ view_user.date_joined|date:"F Y" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills & Background Section -->
+        <div class="profile-section">
+            <h3 class="mb-4 text-primary fs-5 fw-bold border-bottom border-secondary pb-2">
+                <i class="bi bi-stars me-2"></i> Skills & Expertise
+            </h3>
+
+            <div class="skills-wrapper d-flex flex-wrap gap-2">
+                {% if view_profile.skills %}
+                <p class="text-light fs-6 lh-lg">{{ view_profile.skills }}</p>
+                {% else %}
+                <p class="text-secondary italic">No skills added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Area -->
+    <div class="profile-actions-footer mt-5 pt-4 border-top border-secondary text-center">
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            {% if request.user == view_user %}
+            <a href="{% url 'edit_profile' %}" class="btn btn-primary-premium px-4 py-2 rounded-pill">
+                <i class="bi bi-pencil-square me-2"></i> Edit My Profile
+            </a>
+            {% else %}
+            <a href="{% url 'conversation' view_user.username %}"
+                class="btn btn-primary-premium px-4 py-2 rounded-pill">
+                <i class="bi bi-chat-dots me-2"></i> Message
+            </a>
+
+            {% if user.profile.user_type == 'student' and view_profile.user_type == 'supervisor' %}
+            <button type="button" class="btn btn-request-glorious px-5 py-2 rounded-pill shadow-lg"
+                data-bs-toggle="modal" data-bs-target="#requestModal">
+                <i class="bi bi-stars me-2"></i> Request Supervision
+            </button>
+            {% endif %}
+            {% endif %}
+            {% if user.profile.user_type == 'supervisor' and pending_request %}
+            <div class="mt-4 p-4 border border-info rounded-3 bg-dark shadow-sm text-center"
+                style="min-width: 320px; border-style: dashed !important;">
+                <h5 class="text-info mb-3"><i class="bi bi-file-earmark-person me-2"></i>Review Request</h5>
+                <p class="text-white-50 small mb-3">This student has requested your supervision.</p>
+                {% if pending_request.cv %}
+                <a href="{{ pending_request.cv.url }}"
+                    class="btn btn-outline-info w-100 rounded-pill mb-3 py-2 d-flex align-items-center justify-content-center gap-2"
+                    target="_blank">
+                    <i class="bi bi-file-earmark-pdf"></i> Notice Student CV
+                </a>
+                {% endif %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'handle_request' pending_request.id 'accept' %}"
+                        class="btn btn-success flex-grow-1 rounded-pill">Accept</a>
+                    <a href="{% url 'handle_request' pending_request.id 'reject' %}"
+                        class="btn btn-danger flex-grow-1 rounded-pill">Reject</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mt-4">
+                <a href="{% url 'dashboard' %}" class="text-secondary text-decoration-none small hover-white">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div> <!--/profile-container-->
+{% endblock %}
+
+{% block extra_body %}
+<!-- Supervision Request Modal -->
+{% if user.profile.user_type == 'student' and view_profile.user_type == 'supervisor' %}
+<div class="modal fade" id="requestModal" tabindex="-1" aria-labelledby="requestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border border-secondary shadow-lg overflow-visible"
+            style="border-radius: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.8) !important;">
+            <div class="modal-header border-secondary bg-dark px-4 py-3">
+                <h5 class="modal-title text-white fw-bold d-flex align-items-center" id="requestModalLabel">
+                    <i class="bi bi-file-earmark-arrow-up me-2 text-primary fs-4"></i>
+                    <span>Supervision Request</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5 text-center">
+                <div class="mb-4 d-flex flex-column align-items-center">
+                    <div class="display-3 text-primary mb-3">
+                        <i class="bi bi-cloud-upload"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-2">Upload Your CV</h3>
+                    <p class="text-secondary opacity-75">Send your credentials to <strong>{{view_profile.full_name|default:view_user.username }}</strong></p>
+                </div>
+
+                <form action="{% url 'send_request' view_user.id %}" method="POST" enctype="multipart/form-data"
+                    class="text-start">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="cv_file" class="form-label text-white-50 small fw-bold mb-2">Select CV File
+                            (PDF or
+                            Word)</label>
+                        <input type="file" name="cv" id="cv_file"
+                            class="form-control bg-dark border-secondary text-white py-2" style="border-radius: 10px;"
+                            required>
+                        <div class="form-text text-secondary mt-2 small">Maximum file size: 5MB</div>
+                    </div>
+                    <button type="submit"
+                        class="btn btn-primary-premium w-100 py-3 rounded-pill fw-bold shadow-lg mt-2">
+                        <i class="bi bi-send-fill me-2"></i> Submit My Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .hover-white:hover {
+        color: white !important;
+    }
+
+    .profile-avatar-large {
+        transition: transform 0.3s ease;
+    }
+
+    .profile-avatar-large:hover {
+        transform: scale(1.05);
+    }
+
+    .modal-content {
+        backdrop-filter: blur(20px);
+        background: rgba(10, 10, 10, 0.98) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .display-3 i {
+        filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.5));
+    }
+</style>
+{% endblock %}

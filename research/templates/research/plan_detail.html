@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="premium-card p-5 bg-dark border border-secondary rounded position-relative">
+                <h2 class="text-white fw-bold mb-3">Project Plan: {{ group.name }}</h2>
+                {% if group.status == 'completed' %}
+                <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-trophy-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Research Completed!</strong><br>
+                        All milestones have been successfully completed and approved (OK'd) by the supervisor.
+                    </div>
+                </div>
+                {% endif %}
+                <div class="p-3 mb-4 rounded"
+                    style="background-color: rgba(255,255,255,0.05); border-left: 4px solid #0d6efd;">
+                    <p class="text-white mb-0" style="white-space: pre-wrap;">{{ plan.message }}</p>
+                </div>
+                <div class="d-flex text-white-50 gap-4">
+                    <span><i class="bi bi-list-task me-2"></i>Total Milestones: {{ plan.num_milestones }}</span>
+                    <span><i class="bi bi-calendar3 me-2"></i>Days per Milestone: {{ plan.days_per_milestone }}</span>
+                    <span><i class="bi bi-clock me-2"></i>Seconds per Milestone: {{ plan.seconds_per_milestone }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for milestone in plan.milestones.all %}
+        <div class="col-md-6 mb-4">
+            <div
+                class="premium-card p-4 h-100 bg-dark border {% if milestone.is_approved %}border-success{% else %}border-secondary{% endif %} rounded position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-white fw-bold mb-0">Milestone {{ milestone.milestone_number }}</h4>
+                    {% if milestone.is_approved %}
+                    <span class="badge bg-success rounded-pill px-3 py-2"><i class="bi bi-check-all me-1"></i>Approved
+                        (OK)</span>
+                    {% endif %}
+                </div>
+                <div class="mb-3 text-white-50 small">
+                    <div><strong>Start Date:</strong> {{ milestone.start_date|date:"F d, Y, h:i A" }}</div>
+                    <div><strong>Deadline:</strong> <span class="text-info">{{ milestone.deadline|date:"F d,Y,h:iA"}}</span></div>
+                </div>
+
+                {% if milestone.submission %}
+                <div class="alert alert-success mt-3 py-2 px-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>Submitted by
+                    {{milestone.submission.submitted_by.username }}
+                    <div class="mt-2 small">
+                        {% if milestone.submission.file %}
+                        <a href="{{ milestone.submission.file.url }}" class="text-success text-decoration-none"
+                            target="_blank"><i class="bi bi-file-earmark-arrow-down me-1"></i>View File</a>
+                        {% endif %}
+                        {% if milestone.submission.link %}
+                        <a href="{{ milestone.submission.link }}" class="text-success text-decoration-none ms-3"
+                            target="_blank"><i class="bi bi-link-45deg me-1"></i>View Link</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if user == group.supervisor and not milestone.is_approved %}
+                <form method="post" action="{% url 'approve_milestone' group.id milestone.id %}" class="mt-2 text-end">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-4"><i
+                            class="bi bi-hand-thumbs-up-fill me-1"></i>OK (Approve)</button>
+                </form>
+                {% endif %}
+                {% else %}
+                {% if now < milestone.start_date %} <div class="alert alert-secondary mt-3 d-flex align-items-center">
+                    <i class="bi bi-lock-fill me-2 fs-4"></i>
+                    <div>
+                        <strong>Locked</strong><br>
+                        <span class="small">Submission opens on {{ milestone.start_date|date:"F d" }}</span>
+                    </div>
+            </div>
+            {% else %}
+            {% if user in group.members.all %}
+            <form method="post" enctype="multipart/form-data" class="mt-3 p-3 border border-secondary rounded"
+                style="background: rgba(255,255,255,0.02);">
+                {% csrf_token %}
+                <input type="hidden" name="milestone_id" value="{{ milestone.id }}">
+                <div class="mb-3">
+                    <label class="form-label text-white small">Submit PDF/File</label>
+                    <input class="form-control form-control-sm bg-dark text-white border-secondary" type="file"
+                        name="file">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-white small">Or Submit Link</label>
+                    <input type="url" class="form-control form-control-sm bg-dark text-white border-secondary"
+                        name="link" placeholder="https://...">
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary w-100">Submit Milestone</button>
+            </form>
+            {% elif user == group.supervisor %}
+            <div class="alert alert-warning mt-3">
+                <i class="bi bi-hourglass-split me-2"></i>Awaiting Student Submission
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+
+            <hr class="border-secondary mt-4 mb-3">
+            <h6 class="text-white-50"><i class="bi bi-chat-left-text me-1"></i> Comments</h6>
+            <div class="comments-section" style="max-height: 200px; overflow-y: auto; scrollbar-width: thin;">
+                {% for comment in milestone.comments.all %}
+                <div class="mb-2 p-2 rounded"
+                    style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong
+                            class="small text-{% if comment.author == group.supervisor %}warning{% else %}info{% endif %}">{{comment.author.username }}</strong>
+                        <span class="text-white-50" style="font-size: 0.70rem;">{{ comment.created_at|date:"M d, h:i A"}}</span>
+                    </div>
+                    <p class="mb-0 text-white small" style="white-space: pre-wrap;">{{ comment.text }}</p>
+                </div>
+                {% empty %}
+                <p class="text-white-50 small mb-2">No comments yet. Supervisor will post comments here after reviewing.
+                </p>
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{% url 'add_milestone_comment' group.id milestone.id %}"
+                class="mt-3 d-flex gap-2">
+                {% csrf_token %}
+                <input type="text" name="text" class="form-control form-control-sm bg-dark text-white border-secondary"
+                    placeholder="Add a comment..." required>
+                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-send-fill"></i></button>
+            </form>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</div>
+{% endblock %}

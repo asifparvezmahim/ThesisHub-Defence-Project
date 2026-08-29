@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - ThesisHub{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'authentication/css/edit_profile.css' %}">
+
+<div class="edit-profile-container">
+    <div class="edit-header">
+        <h2>Edit Your Profile</h2>
+        <p style="color: rgba(255,255,255,0.5);">Update your details to maintain a professional academic profile.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="avatar-upload-wrapper">
+            {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Avatar" class="avatar-preview">
+            {% else %}
+            <div class="avatar-preview"
+                style="background: #222; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-person fs-2 text-white-50"></i>
+            </div>
+            {% endif %}
+            <div style="flex-grow: 1;">
+                <label style="color: #fff; display: block; margin-bottom: 0.5rem;">Profile Picture</label>
+                <input type="file" name="avatar" class="custom-input" accept="image/*">
+            </div>
+        </div>
+
+        <div class="form-group-custom">
+            <label>Full Name</label>
+            <input type="text" name="full_name" class="custom-input" value="{{ profile.full_name|default:'' }}"
+                placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group-custom">
+            <label>Institute / University</label>
+            <input type="text" name="institute" class="custom-input" value="{{ profile.institute|default:'' }}"
+                placeholder="e.g. Dhaka University">
+        </div>
+
+        {% if profile.user_type == 'supervisor' %}
+        <div class="supervisor-options">
+            <h4>Supervisor Information</h4>
+            <div class="form-group-custom">
+                <label>Designation</label>
+                <input type="text" name="designation" class="custom-input" value="{{ profile.designation|default:'' }}"
+                    placeholder="e.g. Associate Professor">
+            </div>
+            <div class="form-group-custom">
+                <label>Course Area</label>
+                <input type="text" name="course_area" class="custom-input" value="{{ profile.course_area|default:'' }}"
+                    placeholder="e.g. Computer Science and Engineering">
+            </div>
+            <div class="form-group-custom">
+                <label>Thesis Area</label>
+                <input type="text" name="thesis_area" class="custom-input" value="{{ profile.thesis_area|default:'' }}"
+                    placeholder="e.g. Artificial Intelligence, NLP">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="form-group-custom">
+            <label>Skills / Expertise (Comma separated)</label>
+            <textarea name="skills" class="custom-input custom-textarea"
+                placeholder="e.g. Research, Data Analysis, Python, LaTeX">{{ profile.skills|default:'' }}</textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group-custom">
+                <label>GitHub Link</label>
+                <input type="url" name="github_link" class="custom-input" value="{{ profile.github_link|default:'' }}"
+                    placeholder="https://github.com/...">
+            </div>
+            <div class="form-group-custom">
+                <label>LinkedIn Link</label>
+                <input type="url" name="linkedin_link" class="custom-input"
+                    value="{{ profile.linkedin_link|default:'' }}" placeholder="https://linkedin.com/in/...">
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn-save">Save Profile Changes</button>
+            <a href="{% url 'dashboard' %}"
+                style="display: block; text-align: center; margin-top: 1.5rem; color: rgba(255,255,255,0.5); text-decoration: none;">Cancel
+                and Return</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

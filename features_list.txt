@@ -1,0 +1,43 @@
+============================================================
+THESIS HUB & RESEARCH PLATFORM - FEATURE LIST
+============================================================
+
+Overview of features implemented within the system broken down 
+by the three major user perspectives: Student, Supervisor, 
+and Administration/Institution Head.
+
+------------------------------------------------------------
+1. STUDENT PERSPECTIVE
+------------------------------------------------------------
+- Account Registration & Secure Authentication: Custom student sign-up forms and secure logins.
+- Editable Dynamic Profile: Enhance profiles with avatars, full name, institute details, skill lists, and social presence (GitHub & LinkedIn).
+- Supervision Requests: Request specific supervisors by submitting context messages and attaching an academic CV.
+- Request Status Tracking: Monitor incoming, pending, accepted, or rejected statuses from selected supervisors.
+- Real-Time Messaging & Chat System: Instant chat with assigned supervisors featuring unread message counts, status updates, and support for file/image attachments.
+- Interactive Dashboard: Keep track of assigned tasks and milestones seamlessly.
+- Draft & Document Submissions: Upload incremental draft documents securely with tracked versioning.
+- View Direct Feedback: Receive and read chronological line-by-line feedback from supervisors directly on uploaded drafts.
+- Automated Activity Logging: Creating, updating, or submitting tasks automatically populates the system Activity Logs.
+- Real-Time Notifications.
+
+------------------------------------------------------------
+2. SUPERVISOR PERSPECTIVE
+------------------------------------------------------------
+- Dedicated Supervisor Onboarding & Accounts: Specialized logins with extra profile parameters (Designation, Course Areas, Thesis Interest Areas).
+- Student Request Board: Review, inspect CVs, Accept, or Reject incoming student supervision requests dynamically.
+- Interactive Management Dashboard: A centralized, dynamic hub to track all historically assigned thesis students.
+- Overall Task Progress & Analytics: Clean visual progress bars mapping the ratio of completed vs. pending tasks for assigned students.
+- System Flags & Automated Alerts: Highlighted red alert badges immediately notifying the supervisor if a student misses a milestone deadline, or if there is no logged activity on the platform for 7+ days.
+- Activities Timeline System: A chronological step-by-step history log inspecting every time a student updates, creates, or submits milestones.
+- Draft & Feedback Workflows: Download new student iterations and post distinct line comments/feedback tracking steady incremental progress (rather than a single last-minute upload).
+- Real-Time Direct Chat System: Native encrypted chat environments enabling fluid communication with specific students.
+- Real-Time Notifications.
+
+------------------------------------------------------------
+3. ADMINISTRATION (ADMIN) PERSPECTIVE
+------------------------------------------------------------
+- Native Administrative Command Center: The secure Django Admin core to manage all facets of the application.
+- Global User Flow Management: Unrestricted abilities to verify, audit, block, or delete any student or supervisor profiles on the platform.
+- Role-Based Hierarchies: Convert and verify users (Admin, Supervisor, Student configurations).
+- Database Inspections: View master lists of all system data entities natively (Chats, Notifications, Tasks, Activities, Drafts, Supervision Requests) for overriding or debugging.
+- Cross-Role System Views: Admins possess the ability to read system configurations to troubleshoot global system metrics across both the student and supervisor routes.

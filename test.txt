@@ -1,0 +1,16 @@
+test content
+admin usename: admin
+email: admin@gmail.com
+pass: 123
+
+username: student1
+mail: student1@gmail.com
+pass: student1
+
+username: student2
+mail: student2@gmail.com
+pass: student2
+
+username: student3
+mail: student3@gmail.com
+pass: student3

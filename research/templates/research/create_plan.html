@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="premium-card p-5 bg-dark border border-secondary rounded">
+                <h2 class="text-white fw-bold mb-4">Create Project Plan Notice</h2>
+                <p class="text-white-50">Set a plan notice for {{ group.name }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="message" class="form-label text-white">Notice Message</label>
+                        <textarea class="form-control bg-dark text-white border-secondary" id="message" name="message"
+                            rows="3" required>Dear Students, complete the tasks with the provided milestones.</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="num_milestones" class="form-label text-white">Number of Milestones (e.g. 7)</label>
+                        <input type="number" class="form-control bg-dark text-white border-secondary"
+                            id="num_milestones" name="num_milestones" min="1" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="days_per_milestone" class="form-label text-white">Days per Milestone (e.g.
+                            7)</label>
+                        <input type="number" class="form-control bg-dark text-white border-secondary"
+                            id="days_per_milestone" name="days_per_milestone" min="0" value="0" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="seconds_per_milestone" class="form-label text-white">Seconds per Milestone (e.g.
+                            10)</label>
+                        <input type="number" class="form-control bg-dark text-white border-secondary"
+                            id="seconds_per_milestone" name="seconds_per_milestone" min="0" value="0" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4 py-2 w-100">Create Plan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

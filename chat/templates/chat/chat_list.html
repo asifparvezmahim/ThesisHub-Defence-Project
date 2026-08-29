@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Messages - ThesisHub{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'chat/css/chat.css' %}">
+
+<div class="chat-container">
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <i class="bi bi-chat-dots-fill me-2"></i> Messages
+        </div>
+        <div class="chat-user-list">
+            {% for partner, info in partners_with_last_msg.items %}
+            <a href="{% url 'conversation' partner.username %}" class="chat-user-item">
+                <div class="user-avatar-sm"
+                    style="background: #222; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    {% if partner.profile.avatar %}
+                    <img src="{{ partner.profile.avatar.url }}" alt="{{ partner.username }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <i class="bi bi-person text-white-50"></i>
+                    {% endif %}
+                </div>
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 600;">{{ partner.username }}</span>
+                        <span style="font-size: 0.7rem; color: rgba(255,255,255,0.3);">{{
+                            info.timestamp|time:"H:i"}}</span>
+                    </div>
+                    <div
+                        style="font-size: 0.8rem; color: {% if not info.is_read %}#fff{% else %}rgba(255,255,255,0.4){% endif %}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px;">
+                        {{ info.last_message }}
+                    </div>
+                </div>
+                {% if not info.is_read %}
+                <div style="width: 10px; height: 10px; background: #6366f1; border-radius: 50%;"></div>
+                {% endif %}
+            </a>
+            {% empty %}
+            <div style="padding: 2rem; text-align: center; color: rgba(255,255,255,0.4);">
+                No conversations yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="chat-main"
+        style="background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; text-align: center;">
+        <div style="padding: 3rem;">
+            <i class="bi bi-chat-left-dots"
+                style="font-size: 4rem; color: rgba(255,255,255,0.1); display: block; margin-bottom: 2rem;"></i>
+            <h3 style="color: rgba(255,255,255,0.6);">Select a conversation to start chatting</h3>
+            <p style="color: rgba(255,255,255,0.3);">Communicate efficiently with your research partners.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

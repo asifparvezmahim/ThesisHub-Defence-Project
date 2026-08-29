@@ -1,0 +1,246 @@
+/* 
+   ThesisHub Premium Design System
+   Bootstrap handles: grid (row/col), basic spacing (m/p), responsiveness.
+   Custom CSS handles: colors, aesthetics, premium visual effects.
+*/
+
+:root {
+    --bg-main: #020202;
+    --card-bg: rgba(15, 15, 15, 0.95);
+    --accent-blue: #0070ff;
+    --accent-blue-glow: rgba(0, 112, 255, 0.4);
+    --accent-cyan: #00f2ff;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --border-dim: rgba(255, 255, 255, 0.08);
+    --input-focus: rgba(0, 112, 255, 0.15);
+    --font-heading: 'Poppins', sans-serif;
+}
+
+/* Global Aesthetics */
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-heading);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar for Premium Feel */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-blue);
+}
+
+/* Premium Card (Glassmorphism + Subtle Glow) */
+.premium-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-dim) !important;
+    backdrop-filter: blur(20px);
+    border-radius: 24px !important;
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+
+.premium-card:hover {
+    border-color: rgba(0, 112, 255, 0.3) !important;
+    transform: translateY(-5px);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7), 0 0 20px var(--accent-blue-glow);
+}
+
+/* Auth Pages Specifics */
+.auth-hero-text {
+    line-height: 1.2;
+    font-weight: 700;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.auth-hero-subtitle {
+    color: var(--text-secondary);
+    font-weight: 300;
+}
+
+/* Form Elements Aesthetic Replacement */
+.form-control {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--border-dim) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    padding: 14px 18px !important;
+    transition: all 0.3s ease !important;
+}
+
+.form-control:focus {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 15px var(--input-focus) !important;
+}
+
+.form-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+/* Buttons Aesthetic */
+.btn-primary-premium {
+    background: linear-gradient(135deg, var(--accent-blue), #0044ff);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 30px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(0, 112, 255, 0.3);
+}
+
+.btn-primary-premium:hover {
+    transform: scale(1.02);
+    box-shadow: 0 15px 30px rgba(0, 112, 255, 0.5);
+    color: white;
+}
+
+/* Custom Check Buttons for User Type Selection */
+.btn-check:checked+.btn-type-label {
+    background: var(--accent-blue) !important;
+    border-color: var(--accent-blue) !important;
+    color: white !important;
+    box-shadow: 0 5px 15px var(--accent-blue-glow);
+}
+
+.btn-type-label {
+    border: 1px solid var(--border-dim);
+    color: var(--text-secondary);
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-type-label:hover {
+    border-color: var(--accent-blue);
+    color: #fff;
+}
+
+/* Navbar Premium Visuals */
+.navbar-premium {
+    background: rgba(2, 2, 2, 0.8) !important;
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 15px 0;
+}
+
+.navbar-brand-premium {
+    font-weight: 800;
+    font-size: 1.5rem;
+    background: linear-gradient(to right, #fff, var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Animations */
+.fade-in-premium {
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Global Positioning Fixes */
+.hero-section {
+    min-height: 85vh;
+}
+
+.bg-black-gradient {
+    background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.9) 100%);
+}
+
+/* Darker borders */
+.border-dim {
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Font Smoothing */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Table Design for Dark Mode */
+.table-premium {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.table-premium tr {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 15px;
+    transition: transform 0.2s ease;
+}
+
+.table-premium tr:hover {
+    transform: scale(1.01);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.table-premium td,
+.table-premium th {
+    padding: 18px !important;
+    border: none !important;
+}
+
+.badge-premium {
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Image Background Gradient (Auth) */
+.auth-img-overlay-dark {
+    background: radial-gradient(circle at center, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.8));
+    width: 100%;
+    height: 100%;
+}

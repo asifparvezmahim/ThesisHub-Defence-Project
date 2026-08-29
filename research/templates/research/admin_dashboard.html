@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="profile-header text-center">
+    <h1 class="display-4 fw-bold animate-fade-in">Admin Dashboard</h1>
+    <p class="lead">System Overview & User Management</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4 shadow-lg mb-4 hover-lift">
+            <h3 class="fw-bold">Profile Info</h3>
+            <hr class="border-secondary">
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email|default:"No email provided" }}</p>
+            <p><strong>Role:</strong> <span class="badge bg-danger">ADMIN</span></p>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-4 shadow-lg mb-4 overflow-hidden">
+            <h3 class="fw-bold">All Registered Users</h3>
+            <p class="text-muted">Admins can notice everything across the platform.</p>
+            <hr class="border-secondary">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Joined Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in all_users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                {% if user.profile.user_type == 'admin' %}
+                                <span class="text-danger">Admin</span>
+                                {% elif user.profile.user_type == 'supervisor' %}
+                                <span class="text-info">Supervisor</span>
+                                {% else %}
+                                <span class="text-success">Student</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">No users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

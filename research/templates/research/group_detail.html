@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ group.name }} - Group Detail{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="text-success m-0"><i class="bi bi-diagram-3"></i> {{ group.name }}</h2>
+                    <span class="badge bg-secondary">{{ group.get_status_display }}</span>
+                </div>
+
+                <h5 class="text-white-50"><i class="bi bi-people"></i> Group Members</h5>
+                <ul class="list-group list-group-flush mb-4" style="background: transparent;">
+                    {% for member in group.members.all %}
+                    <li
+                        class="list-group-item bg-transparent text-white border-secondary d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ member.username }}</strong>
+                            {% if member == group.creator %}<span
+                                class="badge bg-warning text-dark ms-2">Creator</span>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                {% if sup_request %}
+                <h5 class="text-white-50"><i class="bi bi-person-check"></i> Supervisor</h5>
+                <div class="p-3 rounded"
+                    style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                    <strong>Requested Supervisor:</strong> {{ sup_request.supervisor.username }} <br>
+                    <strong>Status:</strong> <span
+                        class="badge {% if sup_request.status == 'accepted' %}bg-success{% elif sup_request.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{
+                        sup_request.get_status_display }}</span>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Project Plan block -->
+        {% if has_plan %}
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="text-primary"><i class="bi bi-card-checklist"></i> Project Plan Active</h5>
+                    <p class="text-white-50 mb-0 small">Proceed to view milestones and submit your work.</p>
+                </div>
+                <a href="{% url 'plan_detail' group.id %}" class="btn btn-outline-primary px-4">View Plan</a>
+            </div>
+        </div>
+        {% elif user == group.supervisor %}
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-4 text-center">
+                <p class="text-white-50 mb-3 small">You are the supervisor of this group. No plan has been set yet.</p>
+                <a href="{% url 'create_plan' group.id %}" class="btn btn-primary px-4"><i
+                        class="bi bi-plus-circle me-1"></i> Create Plan Notice</a>
+            </div>
+        </div>
+        {% elif group.supervisor %}
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-4 text-center">
+                <p class="text-white-50 mb-0 small">Awaiting Project Plan from Supervisor.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="col-md-4">
+        {% if request.user == group.creator %}
+        <!-- Invite Fellow Students -->
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body">
+                <h5 class="text-warning"><i class="bi bi-person-plus"></i> Invite Students</h5>
+                <p class="text-white-50 small">Search for students to invite. Invites have a limited time validity
+                    (defined in minutes).</p>
+
+                <input type="text" id="search-student-input"
+                    class="form-control bg-dark text-white border-secondary mb-3"
+                    placeholder="Search student username...">
+                <div id="student-search-results" class="list-group mb-3"></div>
+
+                <form method="post" action="{% url 'send_invite' group.id %}" id="invite-form" style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="receiver_id" id="invite-receiver-id">
+                    <div class="mb-3">
+                        <label class="form-label text-white-50 small">Accept Time Limit (minutes)</label>
+                        <input type="number" name="minutes" class="form-control bg-dark text-white border-secondary"
+                            value="60" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100 rounded-pill">Send Group Joining Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Request Supervisor -->
+        {% if not sup_request %}
+        <div class="card bg-dark text-white shadow mb-4" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body">
+                <h5 class="text-info"><i class="bi bi-briefcase"></i> Select Supervisor</h5>
+                <p class="text-white-50 small">After finalizing group members, search and request a supervisor.</p>
+
+                <input type="text" id="search-supervisor-input"
+                    class="form-control bg-dark text-white border-secondary mb-3"
+                    placeholder="Search supervisor username...">
+                <div id="supervisor-search-results" class="list-group mb-3"></div>
+
+                <form method="post" action="{% url 'group_request_supervisor' group.id %}" id="supervisor-form"
+                    style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="supervisor_id" id="supervisor-receiver-id">
+                    <button type="submit" class="btn btn-info w-100 rounded-pill">Send Supervisor Request</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+
+        <!-- Pending Invites block -->
+        {% if invites %}
+        <div class="card bg-dark text-white shadow" style="border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body">
+                <h6 class="text-white-50">Pending Group Invites</h6>
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for inv in invites %}
+                    <li class="list-group-item bg-transparent text-white border-secondary d-flex flex-column"
+                        style="font-size: 0.9rem;">
+                        <span>To: <strong>{{ inv.receiver.username }}</strong></span>
+                        <span class="text-white-50" style="font-size:0.8rem;">Expires: {{ inv.expires_at|time:"H:i" }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    // Search Students
+    const stuInput = document.getElementById('search-student-input');
+    const stuResults = document.getElementById('student-search-results');
+    const inviteForm = document.getElementById('invite-form');
+    const inviteRecId = document.getElementById('invite-receiver-id');
+
+    if (stuInput) {
+        stuInput.addEventListener('keyup', function () {
+            if (this.value.length > 1) {
+                fetch(`/api/search_students/?q=${this.value}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        stuResults.innerHTML = '';
+                        data.students.forEach(stu => {
+                            let a = document.createElement('a');
+                            a.className = 'list-group-item list-group-item-action bg-dark text-white border-secondary cursor-pointer';
+                            a.innerHTML = `<i class="bi bi-person"></i> ${stu.username}`;
+                            a.onclick = function () {
+                                stuInput.value = stu.username;
+                                inviteRecId.value = stu.id;
+                                stuResults.innerHTML = '';
+                                inviteForm.style.display = 'block';
+                            }
+                            stuResults.appendChild(a);
+                        });
+                    });
+            }
+        });
+    }
+
+    // Search Supervisors
+    const supInput = document.getElementById('search-supervisor-input');
+    const supResults = document.getElementById('supervisor-search-results');
+    const supForm = document.getElementById('supervisor-form');
+    const supRecId = document.getElementById('supervisor-receiver-id');
+
+    if (supInput) {
+        supInput.addEventListener('keyup', function () {
+            if (this.value.length > 1) {
+                fetch(`/api/search_supervisors/?q=${this.value}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        supResults.innerHTML = '';
+                        data.supervisors.forEach(sup => {
+                            let a = document.createElement('a');
+                            a.className = 'list-group-item list-group-item-action bg-dark text-white border-secondary cursor-pointer';
+                            a.innerHTML = `<i class="bi bi-briefcase"></i> ${sup.username}`;
+                            a.onclick = function () {
+                                supInput.value = sup.username;
+                                supRecId.value = sup.id;
+                                supResults.innerHTML = '';
+                                supForm.style.display = 'block';
+                            }
+                            supResults.appendChild(a);
+                        });
+                    });
+            }
+        });
+    }
+</script>
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .cursor-pointer:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #fff !important;
+    }
+</style>
+{% endblock %}

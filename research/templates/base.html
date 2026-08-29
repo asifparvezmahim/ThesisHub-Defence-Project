@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Thesis Management System{% endblock %}</title>
+    <!-- Bootstrap CSS (FOR STRUCTURE & RESPONSIVENESS) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts (FOR AESTHETICS) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom CSS (FOR COLORS, EFFECTS & PREMIUM FEEL) -->
+    <link rel="stylesheet" href="{% static 'research/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'notifications/css/notifications.css' %}">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+
+<body>
+    <!-- Navbar with custom premium class -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent navbar-premium fixed-top shadow-none">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-premium fw-bold" href="{% url 'home' %}">
+                <i class="bi bi-mortarboard-fill me-2"></i>ThesisHub
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+                <i class="bi bi-list fs-2 text-white"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto gap-lg-3 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link text-white-50 px-3" href="{% url 'home' %}">Home</a></li>
+                    {% if user.is_authenticated %}
+
+                    <!-- Notification Bell -->
+                    <li class="nav-item">
+                        <div class="nav-notification-wrapper px-3" id="notificationBell">
+                            <i class="bi bi-bell notification-bell-icon"></i>
+                            {% if global_unread_count > 0 %}
+                            <span class="notification-badge">{{ global_unread_count }}</span>
+                            {% endif %}
+
+                            <div class="notification-dropdown" id="notificationDropdown">
+                                <div class="notification-header">
+                                    <span>Notifications</span>
+                                    {% if global_unread_count > 0 %}
+                                    <a href="{% url 'mark_all_notifications_read' %}"
+                                        style="font-size: 0.75rem; color: #6366f1; text-decoration: none;">Mark all
+                                        read</a>
+                                    {% endif %}
+                                </div>
+                                <div class="notification-list">
+                                    {% for notif in global_unread_notifications %}
+                                    <a href="{% url 'mark_notification_read' notif.id %}"
+                                        class="notification-item unread">
+                                        <div class="notification-icon-box">
+                                            <i class="bi bi-info-circle"></i>
+                                        </div>
+                                        <div class="notification-content">
+                                            <p>{{ notif.message }}</p>
+                                            <div class="notification-time">{{ notif.created_at|timesince }} ago</div>
+                                        </div>
+                                    </a>
+                                    {% empty %}
+                                    <div class="p-4 text-center text-white-50">
+                                        <i class="bi bi-check2-circle fs-2 d-block mb-2"></i>
+                                        No new notifications
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <a href="{% url 'dashboard' %}" class="see-all-notifications">View Dashboard</a>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'chat_list' %}"
+                            class="nav-link text-white-50 px-3 d-flex align-items-center text-decoration-none"
+                            title="Messages">
+                            <i class="bi bi-chat-dots fs-5"></i>
+                            {% if unread_msg_count > 0 %}
+                            <span class="notification-badge" style="top: 10px; right: 8px;">{{ unread_msg_count}}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white-50 px-3" href="{% url 'view_profile' user.username %}">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white-50 px-3" href="{% url 'dashboard' %}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="btn btn-outline-danger btn-sm rounded-pill px-4 ms-lg-2">Logout</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link text-white-50 px-3" href="{% url 'login' %}">Sign In</a>
+                    </li>
+                    <li class="nav-item"><a class="btn btn-primary-premium btn-sm rounded-pill px-4 ms-lg-2"
+                            href="{% url 'register' %}">Get Started</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid min-vh-100 px-0 pt-5">
+        <div class="container pt-5">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert premium-card border-0 bg-dark text-white shadow-lg fade-in-premium px-4 py-3 mb-4"
+                role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle-fill me-3 fs-4 text-primary"></i>
+                    <div class="fw-medium">{{ message }}</div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <footer class="text-center py-5 border-top border-dim mt-5">
+        <div class="container">
+            <div class="row items-center">
+                <div class="col-12 col-lg-6 mb-4 mb-lg-0 text-lg-start">
+                    <h5 class="navbar-brand-premium mb-2">ThesisHub</h5>
+                    <p class="text-white-50 small mb-0">The next-generation research collaboration ecosystem.</p>
+                </div>
+                <div class="col-12 col-lg-6 text-lg-end">
+                    <p class="text-white-50 small">&copy; 2026 ThesisHub - Redefining Academic Thesis Management</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Notification Sound -->
+    <audio id="notifSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"
+        preload="auto"></audio>
+
+    <script>
+        // Notification Dropdown Toggle
+        const bell = document.getElementById('notificationBell');
+        const dropdown = document.getElementById('notificationDropdown');
+
+        if (bell) {
+            bell.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+        }
+
+        document.addEventListener('click', () => {
+            if (dropdown) dropdown.classList.remove('active');
+        });
+
+        // Notification Sound on Page Load
+        window.addEventListener('load', () => {
+            const uCount = parseInt("{{ global_unread_count|default:'0' }}") || 0;
+            const mCount = parseInt("{{ unread_msg_count|default:'0' }}") || 0;
+
+            if (uCount + mCount > 0) {
+                const sound = document.getElementById('notifSound');
+                if (sound) {
+                    sound.play().catch(e => console.log("Sound play blocked by browser."));
+                }
+            }
+        });
+    </script>
+    {% block extra_body %}{% endblock %}
+</body>
+
+</html>

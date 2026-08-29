@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="hero-section text-center py-5 min-vh-75 d-flex align-items-center mb-5 mt-5">
+    <div class="container mt-5">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-7 text-center col-xl-6">
+                <div class="mb-4">
+                    <span
+                        class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-4 py-2 mb-4 fs-6 fw-bold">Academic
+                        Research Gateway</span>
+                    <h1 class="display-3 fw-bold text-white mb-4 animate-slide-up" style="line-height: 1.1;">Thesis
+                        Management <br><span class="text-primary glow-text-primary">Mastered.</span></h1>
+                    <p class="lead mt-4 text-white-50 px-lg-5 fs-4">The ultimate platform for managing your thesis,
+                        research proposals, and academic collaboration. Simplify your research journey today.</p>
+                </div>
+
+                <div class="mt-5 d-flex gap-3 justify-content-center">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}"
+                        class="btn btn-primary-premium shadow-lg px-5 py-3 fs-5 btn-glow">Enter Console <i
+                            class="bi bi-grid-fill ms-2"></i></a>
+                    {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary-premium shadow-lg px-5 py-3 fs-5 btn-glow">Get
+                        Started <i class="bi bi-rocket-takeoff-fill ms-2"></i></a>
+                    <a href="{% url 'login' %}"
+                        class="btn btn-outline-white-premium px-5 py-3 fs-5 rounded-pill shadow-lg">Sign In <i
+                            class="bi bi-person-fill ms-2"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Selection with Premium Cards -->
+<section class="pt-5 py-5 border-top border-dim">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="premium-card p-5 h-100 text-center bg-dark">
+                    <div class="bg-primary-subtle p-3 rounded-circle d-inline-block mb-4 shadow-sm">
+                        <i class="bi bi-file-earmark-text text-primary fs-2"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-3">Proposal Portal</h3>
+                    <p class="text-white-50 px-3 small">Directly submit and review research proposals within the system
+                        with immediate feedback loop.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="premium-card p-5 h-100 text-center bg-dark">
+                    <div class="bg-info-subtle p-3 rounded-circle d-inline-block mb-4 shadow-sm">
+                        <i class="bi bi-people-fill text-info fs-2"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-3">Collaborative Space</h3>
+                    <p class="text-white-50 px-3 small">Connect with advisors and peers in a dedicated workspace for
+                        shared insights.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="premium-card p-5 h-100 text-center bg-dark">
+                    <div class="bg-success-subtle p-3 rounded-circle d-inline-block mb-4 shadow-sm">
+                        <i class="bi bi-shield-check-fill text-success fs-2"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-3">Status Verification</h3>
+                    <p class="text-white-50 px-3 small">Automated verification systems to ensure your work meets all
+                        academic requirements.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .glow-text-primary {
+        text-shadow: 0 0 20px rgba(0, 112, 255, 0.4);
+    }
+
+    .btn-glow {
+        box-shadow: 0 0 20px rgba(0, 112, 255, 0.4);
+    }
+
+    .btn-outline-white-premium {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+
+    .btn-outline-white-premium:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: #fff;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

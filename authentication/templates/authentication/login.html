@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row min-vh-100 align-items-center justify-content-center py-5">
+    <div class="col-lg-10 col-xl-9">
+        <div class="premium-card overflow-hidden shadow-2xl fade-in-premium">
+            <div class="row g-0">
+                <!-- Image Section - Bootstrap for Hidden/Visible -->
+                <div class="col-md-5 d-none d-md-block">
+                    <div class="h-100 position-relative">
+                        <img src="https://images.unsplash.com/photo-1541339907198-e08756eaa589?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                            class="w-100 h-100 object-fit-cover opacity-50 auth-img" alt="Login">
+
+                        <!-- VERTICALLY CENTERED TEXT SECTION - (Raw CSS Flex) -->
+                        <div
+                            class="position-absolute align-items-center justify-content-center d-flex flex-column text-center px-4 h-100 w-100 top-0 left-0 bg-black-gradient">
+                            <h2 class="auth-hero-text fs-1 text-white mb-3">Welcome Back</h2>
+                            <p class="auth-hero-subtitle fs-5 px-3 mb-0">Resume your research work and collaborative
+                                projects.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Section - Bootstrap for Padding/Columns -->
+                <div class="col-md-7 p-4 p-md-5">
+                    <div class="text-center mb-5 mt-3">
+                        <h2 class="fw-bold fs-2 text-white">Sign In</h2>
+                        <p class="text-white-50">Enter your credentials to continue your journey.</p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. scholarship_pro"
+                                required>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label d-flex justify-content-between">Password <span
+                                    class="text-white-50 small opacity-50 fw-normal">Reset?</span></label>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        </div>
+
+                        <div class="d-grid mb-5">
+                            <button type="submit" class="btn btn-primary-premium shadow-lg">Login <i
+                                    class="bi bi-box-arrow-in-right ms-2"></i></button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-white-50 small mb-0">
+                                Don't have an account? <a href="{% url 'register' %}"
+                                    class="text-primary text-decoration-none fw-bold ms-1">Sign Up Free <i
+                                        class="bi bi-person-plus-fill ms-1"></i></a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-black-gradient {
+        background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.85));
+    }
+</style>
+{% endblock %}

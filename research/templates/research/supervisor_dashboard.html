@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="profile-header text-center">
+    <h1 class="display-4 fw-bold animate-fade-in text-info">Supervisor Dashboard</h1>
+    <p class="lead text-light">Research Guidance & Oversight</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-4 shadow-lg mb-4 hover-lift">
+            <h3 class="fw-bold text-info">Profile Info</h3>
+            <hr class="border-secondary">
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email|default:"No email provided" }}</p>
+            <p><strong>Role:</strong> <span class="badge bg-info text-dark">SUPERVISOR</span></p>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-4 shadow-lg mb-4 overflow-hidden">
+            <h3 class="fw-bold text-info">Student Overview</h3>
+            <p class="text-muted small">Supervisors (not admins) can notice students and their own profile.</p>
+            <hr class="border-secondary">
+            <div class="row g-3">
+                {% for profile in students %}
+                <div class="col-md-6">
+                    <div class="card p-3 border-info animate-slide-up">
+                        <h5 class="fw-bold mb-0">{{ profile.user.username }}</h5>
+                        <p class="text-muted small mb-0">{{ profile.user.email }}</p>
+                        <hr class="border-secondary my-2">
+                        <span class="badge bg-success w-25">Student</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-muted">No students registered yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
