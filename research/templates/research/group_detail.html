@@ -110,9 +110,13 @@
                 <div id="supervisor-search-results" class="list-group mb-3"></div>
 
                 <form method="post" action="{% url 'group_request_supervisor' group.id %}" id="supervisor-form"
-                    style="display: none;">
+                    style="display: none;" enctype="multipart/form-data">
                     {% csrf_token %}
                     <input type="hidden" name="supervisor_id" id="supervisor-receiver-id">
+                    <div class="mb-3 mt-3">
+                        <label class="form-label text-white-50 small">Upload Group CV or Project Proposal (PDF/Doc)</label>
+                        <input type="file" name="cv" class="form-control bg-dark text-white border-secondary" required>
+                    </div>
                     <button type="submit" class="btn btn-info w-100 rounded-pill">Send Supervisor Request</button>
                 </form>
             </div>

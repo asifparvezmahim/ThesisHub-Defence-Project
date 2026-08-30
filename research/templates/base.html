@@ -116,15 +116,33 @@
     <div class="container-fluid min-vh-100 px-0 pt-5">
         <div class="container pt-5">
             {% if messages %}
-            {% for message in messages %}
-            <div class="alert premium-card border-0 bg-dark text-white shadow-lg fade-in-premium px-4 py-3 mb-4"
-                role="alert">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-info-circle-fill me-3 fs-4 text-primary"></i>
-                    <div class="fw-medium">{{ message }}</div>
-                </div>
-            </div>
-            {% endfor %}
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    {% for message in messages %}
+                    Swal.fire({
+                            {% if message.tags == "error" or message.tags == "success" %}
+                            icon: '{{ message.tags }}',
+                    title: '{% if message.tags == "error" %}Oops...{% else %}Success!{% endif %}',
+                    text: '{{ message|escapejs }}',
+                    background: '#1e1e1e',
+                    color: '#fff',
+                    confirmButtonColor: '{% if message.tags == "error" %}#ef4444{% else %}#10b981{% endif %}'
+                            {% else %}
+                    toast: true,
+                    position: 'top-end',
+                    icon: '{% if message.tags == "warning" %}warning{% else %}info{% endif %}',
+                    title: '{{ message|escapejs }}',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    background: '#1e1e1e',
+                    color: '#fff'
+                            {% endif %}
+                        });
+                {% endfor %}
+                });
+            </script>
             {% endif %}
 
             {% block content %}{% endblock %}

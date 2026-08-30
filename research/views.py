@@ -105,17 +105,23 @@ def request_supervisor(request, group_id):
     group = get_object_or_404(ResearchGroup, id=group_id)
     if request.method == 'POST' and request.user == group.creator:
         supervisor_id = request.POST.get('supervisor_id')
+        cv_file = request.FILES.get('cv')
         supervisor = get_object_or_404(User, id=supervisor_id)
         
-        SupervisorRequest.objects.create(
-            student=group.creator,
-            supervisor=supervisor,
-            message=f'From the group {group.name}, {group.creator.username} gives you a request to be their supervisor'
-        )
-        group.supervisor = supervisor
-        group.status = 'pending_supervisor'
-        group.save()
-        messages.success(request, 'Supervisor requested!')
+        existing_request = SupervisorRequest.objects.filter(student=group.creator, supervisor=supervisor).first()
+        if existing_request:
+            messages.error(request, "You are already under this supervisor")
+        else:
+            SupervisorRequest.objects.create(
+                student=group.creator,
+                supervisor=supervisor,
+                message=f'From the group {group.name}, {group.creator.username} gives you a request to be their supervisor',
+                cv=cv_file
+            )
+            group.supervisor = supervisor
+            group.status = 'pending_supervisor'
+            group.save()
+            messages.success(request, 'Request is sent to the supervisor')
     return redirect('group_detail', group_id=group.id)
 
 @login_required
